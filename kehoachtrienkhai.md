@@ -1,0 +1,38 @@
+# Kế hoạch Triển khai Chi tiết (Bản Rút gọn 14 Ngày) - Hệ thống Đặt lịch (Booking System)
+
+Lộ trình triển khai bám sát **cấu trúc rút gọn (23 file Java, 4 bảng MySQL)** sử dụng **Maven (`jar`)**, **MySQL 8.x (Docker)**, **JSP**, **đa luồng (`@Async`, `@Scheduled`, Pessimistic Lock)** và **WebSocket thời gian thực**.
+
+---
+
+## Tuần 1: Khởi tạo, Database, Security & Giao diện JSP cơ bản (Ngày 1 – 7)
+
+| Ngày | Class / File cần code | Phương thức / Nội dung chi tiết cần cài đặt |
+| :--- | :--- | :--- |
+| **Ngày 1** | `pom.xml`<br>`docker-compose.yml`<br>`application.yml`<br>`BookingSystemApplication.java` | • `pom.xml`: `<packaging>jar</packaging>`, dependencies: Web, Security, Data JPA, `mysql-connector-j`, Mail, WebSocket, Validation, Lombok, `tomcat-embed-jasper`, `jakarta.servlet.jsp.jstl`.<br>• `docker-compose.yml`: Container **MySQL 8.x** và **Mailpit** (test email local).<br>• `application.yml`: Cấu hình datasource MySQL, `ddl-auto: update`, SMTP Mailpit, prefix `/WEB-INF/views/`, suffix `.jsp`.<br>• `BookingSystemApplication`: `main(String[] args)` kèm `@EnableAsync` và `@EnableScheduling`. |
+| **Ngày 2** | `entity/User.java`<br>`entity/Venue.java`<br>`entity/Resource.java`<br>`entity/Booking.java` | • `User`: Chứa `enum Role` (`CUSTOMER`, `OWNER`, `ADMIN`) và các trường tài khoản.<br>• `Venue`: Ánh xạ `venues` + `boolean isWithinOperatingHours(LocalTime start, LocalTime end)`.<br>• `Resource`: Chứa `enum ResourceStatus` + `boolean isAvailable()`.<br>• `Booking`: Chứa `enum BookingStatus`, `enum PaymentStatus`, `@Index` chống chậm truy vấn + `long getDurationInMinutes()`. |
+| **Ngày 3** | `repository/UserRepository.java`<br>`repository/VenueRepository.java`<br>`repository/ResourceRepository.java`<br>`repository/BookingRepository.java` | • `UserRepository`: `findByEmail(String)`, `existsByEmail(String)`.<br>• `VenueRepository`: `findByOwnerId(Long)`.<br>• `ResourceRepository`: `findByIdWithLock(Long id)` (`@Lock(LockModeType.PESSIMISTIC_WRITE)`), `findByVenueId(Long)`.<br>• `BookingRepository`: `existsOverlappingBooking(...)`, `findByResourceIdAndStartTimeBetweenAndStatusIn(...)`, `findByStatusAndCreatedAtBefore(...)`, `findByUserIdOrderByCreatedAtDesc(...)`. |
+| **Ngày 4** | `exception/GlobalExceptionHandler.java`<br>`config/SecurityConfig.java`<br>`dto/AuthDto.java`<br>`service/AuthService.java`<br>`controller/AuthController.java` | • `GlobalExceptionHandler`: Khai báo `ApiResponse<T>` dùng chung và xử lý lỗi tập trung (`@RestControllerAdvice`).<br>• `SecurityConfig`: `securityFilterChain(HttpSecurity)` cấu hình Session mặc định, permitAll cho `/login`, `/venues`, `/api/v1/auth/**`, `/ws/**`, `/static/**`; bean `BCryptPasswordEncoder`.<br>• `AuthService`: `register(RegisterRequest)`.<br>• `AuthController`: `POST /api/v1/auth/register`. |
+| **Ngày 5** | `dto/VenueDto.java`<br>`service/VenueService.java`<br>`controller/VenueController.java` | • `VenueDto`: `VenueRequest`, `ResourceRequest` kèm `@NotBlank`, `@NotNull`.<br>• `VenueService`: `getAllVenues()`, `getVenueResources(Long venueId)`, `createVenue(VenueRequest, String ownerEmail)`, `addResource(Long venueId, ResourceRequest, String ownerEmail)`, `updateResourceStatus(Long resourceId, ResourceStatus)`.<br>• `VenueController`: `GET/POST /api/v1/venues`, `GET/POST /api/v1/venues/{id}/resources`, `PATCH /api/v1/resources/{id}/status`. |
+| **Ngày 6** | `controller/PageController.java`<br>`webapp/WEB-INF/views/login.jsp`<br>`webapp/WEB-INF/views/venues.jsp` | • `PageController`: `showLoginPage()` → `"login"`, `showVenuesPage(Model)` → `"venues"`.<br>• `login.jsp`: Giao diện gộp 2 tab Đăng nhập / Đăng ký (Bootstrap CDN).<br>• `venues.jsp`: Danh sách cơ sở và các sân/phòng kèm nút **Xem lịch & Đặt sân** dẫn sang trang booking. |
+| **Ngày 7** | Kiểm thử cuối Tuần 1 | • Khởi chạy MySQL + Mailpit bằng Docker.<br>• Chạy ứng dụng xác nhận Hibernate tự tạo đủ 4 bảng.<br>• Test đăng ký, đăng nhập Session trên `login.jsp` và tạo/xem cơ sở, sân trên `venues.jsp`. |
+
+---
+
+## Tuần 2: Nghiệp vụ Đặt lịch, Đa luồng, Thời gian thực & Hoàn thiện (Ngày 8 – 14)
+
+| Ngày | Class / File cần code | Phương thức / Nội dung chi tiết cần cài đặt |
+| :--- | :--- | :--- |
+| **Ngày 8** | `dto/BookingDto.java`<br>`service/BookingService.java` (phần 1)<br>`controller/BookingController.java` (phần 1) | • `BookingDto`: `CreateBookingRequest`, `BookingResponse`, `SlotUpdateEvent` (`BOOKED` / `RELEASED`).<br>• `BookingService`:<br>&nbsp;&nbsp;- `getBookedSlotsByDate(Long resourceId, LocalDate date)`.<br>&nbsp;&nbsp;- `createBooking(CreateBookingRequest, String userEmail)` (`@Transactional` — gọi `findByIdWithLock`, kiểm tra giờ mở cửa, kiểm tra trùng giờ, tính `totalPrice`, lưu `Booking` `PENDING`).<br>• `BookingController`: `GET /api/v1/resources/{id}/availability`, `POST /api/v1/bookings`. |
+| **Ngày 9** | `service/BookingService.java` (phần 2)<br>`controller/BookingController.java` (phần 2) | • `BookingService`:<br>&nbsp;&nbsp;- `cancelBooking(Long bookingId, String userEmail)`.<br>&nbsp;&nbsp;- `getMyBookings(String userEmail)`.<br>&nbsp;&nbsp;- `confirmPaymentMock(Long bookingId, String userEmail)` (giả lập thanh toán chuyển `PAID` / `CONFIRMED`).<br>• `BookingController`: `PATCH /api/v1/bookings/{id}/cancel`, `GET /api/v1/bookings/my-bookings`, `POST /api/v1/bookings/{id}/pay-mock`. |
+| **Ngày 10** | `config/WebSocketConfig.java`<br>`service/EmailService.java`<br>Cập nhật `BookingService.java` | • `WebSocketConfig`: Cấu hình `@EnableWebSocketMessageBroker` (broker `/topic`, endpoint `/ws` + `withSockJS()`) và `@Bean(name = "taskExecutor") Executor taskExecutor()` (`corePoolSize=4`, `maxPoolSize=8`, `queueCapacity=50`, prefix `BookingAsync-`).<br>• `EmailService`: `@Async("taskExecutor") void sendBookingEmail(String toEmail, String subject, String content)`.<br>• Tích hợp gọi `emailService` và `SimpMessagingTemplate.convertAndSend(...)` vào `createBooking`, `cancelBooking` và `confirmPaymentMock`. |
+| **Ngày 11** | Cập nhật `BookingService.java` | • Thêm `@Scheduled(fixedRate = 60000) @Transactional void cancelExpiredBookings()` trực tiếp trong `BookingService`: quét các đơn `PENDING` quá 10 phút, đổi sang `CANCELLED`, gửi email thông báo và phát WebSocket `RELEASED` để mở lại ô lịch trống. |
+| **Ngày 12** | `controller/PageController.java` (bổ sung)<br>`webapp/WEB-INF/views/booking.jsp`<br>`webapp/static/booking.js` | • `PageController`: `showBookingPage(@PathVariable Long resourceId, Model model)` → `"booking"`.<br>• `booking.jsp`: Lưới khung giờ chọn ngày (Xanh = Trống, Đỏ = Đã đặt/Đang giữ) + bảng lịch sử đặt lịch của người dùng kèm nút **Thanh toán giả lập** & **Hủy**. <br>• `booking.js`: Gọi Fetch API lấy lịch trống, đặt/hủy lịch; kết nối **SockJS + StompJS** subscribe `/topic/resources/{resourceId}/slots` để đổi màu ô lịch real-time khi nhận `SlotUpdateEvent`. |
+| **Ngày 13** | `test/java/com/example/booking/BookingServiceTest.java`<br>Kiểm thử đa luồng | • Viết Unit Test (JUnit 5 + Mockito): `createBooking_Success()`, `createBooking_ThrowsConflict_WhenOverlap()`, `createBooking_ThrowsException_WhenMaintenance()`, `cancelBooking_Success()`.<br>• Test thực tế: Mở 2 tab `booking.jsp` đặt cùng 1 ô giờ để kiểm chứng Pessimistic Lock chặn đặt trùng, tab kia đổi màu tức thì và email xuất hiện trong Mailpit. |
+| **Ngày 14** | `README.md`<br>Rà soát & đóng gói | • Chạy `mvn clean package` đảm bảo build `.jar` không lỗi.<br>• Viết `README.md` ngắn gọn kèm sơ đồ 4 bảng, hướng dẫn chạy `docker compose up -d` và ảnh chụp màn hình demo. |
+
+---
+
+## Quy tắc Git
+
+* Mỗi ngày tạo nhánh nhỏ `feat/...` từ `develop` (VD: `feat/booking-lock`, `feat/websocket-realtime`).
+* Commit theo chuẩn Conventional Commits: `feat`, `fix`, `test`, `docs`, `chore`.

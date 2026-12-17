@@ -1,0 +1,73 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: booking-system
+
+  # Kết nối MySQL 8 (chạy trên Docker)
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:booking_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
+    username: ${DB_USERNAME:booking_user}
+    password: ${DB_PASSWORD:booking_pass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # Cấu hình JPA / Hibernate (bản rút gọn chưa dùng Flyway)
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+
+  # Cấu hình View Resolver cho JSP
+  mvc:
+    view:
+      prefix: /WEB-INF/views/
+      suffix: .jsp
+
+  # Cấu hình Mail Server (mặc định trỏ về Mailpit local)
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:false}
+
+  # Đồng bộ định dạng ngày giờ JSON theo múi giờ Việt Nam
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
+    serialization:
+      write-dates-as-timestamps: false
+
+# Tham số nghiệp vụ đặt lịch (inject bằng @Value)
+app:
+  booking:
+    pending-expiration-minutes: 10     # Đơn PENDING quá 10 phút sẽ tự động hủy (@Scheduled)
+    cancel-deadline-hours: 2           # Chỉ cho phép hủy trước giờ bắt đầu tối thiểu 2 tiếng
+    expiration-check-rate-ms: 60000    # Chu kỳ quét đơn quá hạn (60 giây)
+  mail:
+    from: ${MAIL_FROM:no-reply@booking-system.local}
+
+logging:
+  level:
+    root: INFO
+    com.example.booking: DEBUG
+    org.springframework.scheduling: INFO
+    org.springframework.web.socket: INFO

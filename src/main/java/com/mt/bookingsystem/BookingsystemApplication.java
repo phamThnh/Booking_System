@@ -10,11 +10,11 @@ import java.util.TimeZone;
 @SpringBootApplication
 @EnableAsync
 @EnableScheduling
-public class BookingSystemApplication {
+public class BookingsystemApplication {
 
 	public static void main(String[] args) {
 		// Đồng bộ múi giờ JVM với MySQL và Jackson để kiểm tra khung giờ chính xác
 		TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
-		SpringApplication.run(BookingSystemApplication.class, args);
+		SpringApplication.run(BookingsystemApplication.class, args);
 	}
 }

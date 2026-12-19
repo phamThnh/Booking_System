@@ -19,7 +19,7 @@ public class AuthService {
     }
 
     @Transactional
-    public boolean register(String email, String password, String fullName) {
+    public User register(String email, String password, String fullName) {
         if(email == null || email.trim().isEmpty()) throw new IllegalStateException("Email không được để trống");
         if(password == null || password.trim().isEmpty())  throw new IllegalStateException("Mật khẩu không được để trống");
         if(fullName == null || fullName.trim().isEmpty()) throw new IllegalStateException("họ và tên không được để trống");
@@ -32,7 +32,7 @@ public class AuthService {
         user.setRole(User.Role.CUSTOMER); //mặc định là khách hàng
         user.setCreateAt(LocalDateTime.now());
         userRepository.save(user);
-        return true;
+        return user;
     }
 
     public User login(String email, String password) {

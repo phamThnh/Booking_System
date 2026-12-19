@@ -3,6 +3,7 @@ package com.mt.bookingsystem.dto.request;
 public class AuthDto {
     private String email;
     private String password;
+    private String confirmPassword;
     private String fullName;
 
     public String getEmail() {
@@ -19,6 +20,14 @@ public class AuthDto {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getConfirmPassword() {
+        return confirmPassword;
+    }
+
+    public void setConfirmPassword(String confirmPassword) {
+        this.confirmPassword = confirmPassword;
     }
 
     public String getFullName() {

@@ -3,6 +3,7 @@ package com.mt.bookingsystem.controller;
 import com.mt.bookingsystem.dto.request.AuthDto;
 import com.mt.bookingsystem.entity.User;
 import com.mt.bookingsystem.service.AuthService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,11 +21,9 @@ import java.util.Map;
 public class AuthController {
 
     private final AuthService authService;
-    private final PasswordEncoder passwordEncoder;
 
-    public AuthController(AuthService authService,PasswordEncoder passwordEncoder) {
+    public AuthController(AuthService authService) {
         this.authService = authService;
-        this.passwordEncoder = passwordEncoder;
     }
 
     private Map<String,Object> buildAuthRespone(User user, String message) {
@@ -35,20 +34,19 @@ public class AuthController {
         return data;
     }
     @PostMapping("/register")
-    public ResponseEntity<Map<String,Object>> register(@Validated @RequestBody AuthDto authDto) {
-        if(authDto.getConfirmPassword() == null || authDto.getConfirmPassword().trim().isEmpty())
+    public ResponseEntity<Map<String,Object>> register(@Valid @RequestBody AuthDto.RegisterRequest request) {
+        if(request.confirmPassword() == null || request.confirmPassword().trim().isEmpty())
             throw new IllegalStateException("Mật khẩu xác nhận không được để trống");
-        if(!authDto.getConfirmPassword().equals(authDto.getPassword())) throw new IllegalStateException("Mật khẩu xác nhận không chính xác");
+        if(!request.confirmPassword().equals(request.password())) throw new IllegalStateException("Mật khẩu xác nhận không chính xác");
 
-        User saved = authService.register(authDto.getEmail(),authDto.getPassword(), authDto.getFullName());
+        User saved = authService.register(request.email(),request.password(), request.fullName());
         return ResponseEntity.status(HttpStatus.CREATED).body(buildAuthRespone(saved, "Đăng ký thành công"));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String,Object>> login(@Validated @RequestBody AuthDto authDto) {
-        User user = authService.login(authDto.getEmail(),authDto.getPassword());
+    public ResponseEntity<Map<String,Object>> login(@Valid @RequestBody AuthDto.RegisterRequest request) {
+        User user = authService.login(request.email(),request.password());
         return ResponseEntity.status(HttpStatus.OK).body(buildAuthRespone(user, "Đăng nhập thành công"));
 
     }
-
 }

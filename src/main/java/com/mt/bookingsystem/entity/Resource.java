@@ -27,7 +27,7 @@ public class Resource {
     public enum ResourceStatus {
         AVAILABLE, MAINTENANCE;
     }
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private ResourceStatus status;
 

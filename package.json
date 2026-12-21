@@ -1,0 +1,29 @@
+{
+  "name": "bookingsystem",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phamThnh/Booking_System.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/phamThnh/Booking_System/issues"
+  },
+  "homepage": "https://github.com/phamThnh/Booking_System#readme",
+  "dependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "scripts": {
+    "css:watch": "npx @tailwindcss/cli -i ./src/main/frontend/input.css -o ./src/main/webapp/static/css/output.css --watch",
+    "css:build": "npx @tailwindcss/cli -i ./src/main/frontend/input.css -o ./src/main/webapp/static/css/output.css --minify"
+  }
+}

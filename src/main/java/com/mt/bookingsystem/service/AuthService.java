@@ -35,12 +35,4 @@ public class AuthService {
         return user;
     }
 
-    @Transactional
-    public User login(String email, String password) {
-        if(email == null || email.trim().isEmpty()) throw new IllegalStateException("Email không được để trống");
-        if(password == null || password.trim().isEmpty()) throw new IllegalStateException("Mật khẩu không được để trống");
-        User user = userRepository.findByEmail(email).orElseThrow(() ->  new IllegalStateException("Email không tồn tại"));
-        if(!passwordEncoder.matches(password,user.getPasswordHash())) throw new IllegalStateException("Mật khẩu không chính xác");
-        return user;
-    }
 }

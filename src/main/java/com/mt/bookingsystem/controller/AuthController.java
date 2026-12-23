@@ -43,10 +43,4 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(buildAuthRespone(saved, "Đăng ký thành công"));
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<Map<String,Object>> login(@Valid @RequestBody AuthDto.RegisterRequest request) {
-        User user = authService.login(request.email(),request.password());
-        return ResponseEntity.status(HttpStatus.OK).body(buildAuthRespone(user, "Đăng nhập thành công"));
-
-    }
 }

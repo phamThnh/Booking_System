@@ -27,8 +27,13 @@ public class AuthController {
     }
 
     private Map<String,Object> buildAuthRespone(User user, String message) {
+        Map<String,Object> userInfo = new HashMap<>();
+        userInfo.put("id",user.getUserId());
+        userInfo.put("email",user.getEmail());
+        userInfo.put("fullName",user.getFullName());
+        userInfo.put("role",user.getRole());
         Map<String,Object> data = new HashMap<>();
-        data.put("user",user);
+        data.put("user",userInfo);
         data.put("success", true);
         data.put("message", message);
         return data;

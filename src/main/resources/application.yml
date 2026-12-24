@@ -9,7 +9,7 @@ server:
 
 spring:
   application:
-    name: booking-system
+    name: bookingsystem
 
   # Kết nối MySQL 8 (chạy trên Docker)
   datasource:
@@ -30,7 +30,7 @@ spring:
         jdbc:
           time_zone: Asia/Ho_Chi_Minh
 
-  # Cấu hình View Resolver cho JSP
+  # Cấu hình View Resolver cho JSP (KHÔNG có /webapp ở đầu)
   mvc:
     view:
       prefix: /WEB-INF/views/
@@ -58,6 +58,10 @@ spring:
 
 # Tham số nghiệp vụ đặt lịch (inject bằng @Value)
 app:
+  admin:
+    email : ${ADMIN_EMAIL:admin@booking_system.local}
+    password : ${ADMIN_PASSWORD:admin123!}
+    fullname : ${ADMIN_FULL_NAME:Admin System siêu cấp Vip Pro}
   booking:
     pending-expiration-minutes: 10     # Đơn PENDING quá 10 phút sẽ tự động hủy (@Scheduled)
     cancel-deadline-hours: 2           # Chỉ cho phép hủy trước giờ bắt đầu tối thiểu 2 tiếng
@@ -68,6 +72,6 @@ app:
 logging:
   level:
     root: INFO
-    com.example.booking: DEBUG
+    com.mt.bookingsystem: DEBUG
     org.springframework.scheduling: INFO
     org.springframework.web.socket: INFO

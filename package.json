@@ -38,5 +38,9 @@
   "scripts": {
     "dev:css": "tailwindcss -i ./src/input.css -o src/main/webapp/static/css/output.css --watch",
     "build:css": "tailwindcss -i ./src/input.css -o src/main/webapp/static/css/output.css --minify"
+  },
+  "scripts": {
+    "css:watch": "npx @tailwindcss/cli -i ./src/input.css -o ./src/main/webapp/static/css/output.css --watch",
+    "css:build": "npx @tailwindcss/cli -i ./src/input.css -o ./src/main/webapp/static/css/output.css --minify"
   }
 }

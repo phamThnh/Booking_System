@@ -26,9 +26,9 @@ public class AuthService {
         if(userRepository.existsByEmail(email)) throw new IllegalStateException("email đã tồn tại");
         //nếu hợp lệ
         User user = new User();
-        user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(password));
-        user.setFullName(fullName);
+        user.setEmail(email.trim().toLowerCase());
+        user.setPasswordHash(passwordEncoder.encode(password.trim()));
+        user.setFullName(fullName.trim());
         user.setRole(User.Role.CUSTOMER); //mặc định là khách hàng
         user.setCreateAt(LocalDateTime.now());
         userRepository.save(user);

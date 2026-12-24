@@ -14,6 +14,7 @@ import java.util.Optional;
 @Repository
 public interface ResourceRepository extends JpaRepository<Resource, Long> {
 
+    //khóa bi quan ngăn đặt trùng lịch
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT r FROM Resource r WHERE r.resourceId = :id")
     Optional<Resource> findByIdWithLock(@Param("id") Long id);

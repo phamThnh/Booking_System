@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
   servlet:
     session:
       timeout: 30m
@@ -21,8 +21,8 @@ spring:
   # Cấu hình JPA / Hibernate (bản rút gọn chưa dùng Flyway)
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:true}
     open-in-view: false
     properties:
       hibernate:
@@ -59,9 +59,11 @@ spring:
 # Tham số nghiệp vụ đặt lịch (inject bằng @Value)
 app:
   admin:
-    email : ${ADMIN_EMAIL:admin@booking_system.local}
-    password : ${ADMIN_PASSWORD:admin123!}
-    fullname : ${ADMIN_FULL_NAME:Admin System siêu cấp Vip Pro}
+    email: ${ADMIN_EMAIL:admin@bookingsystem.local}
+    password: ${ADMIN_PASSWORD:admin123!}
+    fullname: ${ADMIN_FULL_NAME:Admin System siêu cấp Vip Pro}
+  seed:
+    sample-data: ${APP_SEED_SAMPLE_DATA:true}
   booking:
     pending-expiration-minutes: 10     # Đơn PENDING quá 10 phút sẽ tự động hủy (@Scheduled)
     cancel-deadline-hours: 2           # Chỉ cho phép hủy trước giờ bắt đầu tối thiểu 2 tiếng

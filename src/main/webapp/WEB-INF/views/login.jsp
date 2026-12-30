@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập & Đăng ký - Booking System</title>
-    <link rel="stylesheet" href="../../static/css/output.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/output.css">
 </head>
 <body class="min-h-screen bg-slate-100 font-sans text-slate-800 antialiased flex items-center justify-center p-4">
 

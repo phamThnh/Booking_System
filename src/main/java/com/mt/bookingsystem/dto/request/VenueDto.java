@@ -9,8 +9,17 @@ import java.math.BigDecimal;
 import java.time.LocalTime;
 
 public class VenueDto {
-    public record VenueRequest(@NotBlank String name, String address, @NotNull LocalTime openTime, @NotNull LocalTime closeTime) {}
+    public record VenueRequest(
+            @NotBlank(message = "Tên cơ sở không được để trống") String name,
+            @NotBlank(message = "Địa chỉ không được để trống") String address,
+            @NotNull(message = "Giờ mở cửa không được để trống") LocalTime openTime,
+            @NotNull(message = "Giờ đóng cửa không được để trống") LocalTime closeTime
+    ) {}
     public record VenueResponse(Long id, String name, String address, LocalTime openTime, LocalTime closeTime, String ownerName) {}
-    public record ResourceRequest(@NotBlank String name, @NotNull @Positive BigDecimal pricePerHour) {}
+    public record ResourceRequest(
+            @NotBlank(message = "Tên sân/phòng không được để trống") String name,
+            @NotNull(message = "Đơn giá không được để trống")
+            @Positive(message = "Đơn giá mỗi giờ phải lớn hơn 0") BigDecimal pricePerHour
+    ) {}
     public record ResourceResponse(Long id, Long venueId, String name, BigDecimal pricePerHour, Resource.ResourceStatus status) {}
 }

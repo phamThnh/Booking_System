@@ -9,9 +9,11 @@ import java.time.LocalDateTime;
 
 public class BookingDto {
     public record CreateBookingRequest(
-            @NotNull Long resourceId,
-            @NotNull @Future LocalDateTime startTime,
-            @NotNull @Future LocalDateTime endTime
+            @NotNull(message = "Vui lòng chọn sân/phòng") Long resourceId,
+            @NotNull(message = "Thời gian bắt đầu không được để trống")
+            @Future(message = "Thời gian bắt đầu phải ở tương lai") LocalDateTime startTime,
+            @NotNull(message = "Thời gian kết thúc không được để trống")
+            @Future(message = "Thời gian kết thúc phải ở tương lai") LocalDateTime endTime
     ) {}
 
     public record BookingResponse(Long id, String bookingCode, Long resourceId,

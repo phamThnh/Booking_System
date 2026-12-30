@@ -40,14 +40,14 @@ public class Booking {
     public enum BookingStatus {
         PENDING, CONFIRMED, CANCELLED;
     }
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private BookingStatus status;
 
     public enum PaymentStatus{
         UNPAID, PAID;
     }
-    @Enumerated
+    @Enumerated(EnumType.STRING)
     @Column(name = "paymentStatus", nullable = false)
     private PaymentStatus paymentStatus;
 

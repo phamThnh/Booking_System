@@ -20,12 +20,13 @@ public class BookingController {
     public BookingController(BookingService bookingService) {
         this.bookingService = bookingService;
     }
+
     @GetMapping("/resources/{resourceId}/availability")
     public ResponseEntity<List<BookingDto.BookingResponse>> getAvailability(
             @PathVariable Long resourceId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate date) {
-        return ResponseEntity.status(HttpStatus.OK).body(bookingService.getBookedSlotsByDate(resourceId,date));
+        return ResponseEntity.status(HttpStatus.OK).body(bookingService.getBookedSlotsByDate(resourceId, date));
     }
 
     @PostMapping("/bookings")
@@ -38,14 +39,19 @@ public class BookingController {
     @PatchMapping("/bookings/{id}/cancel")
     public ResponseEntity<BookingDto.BookingResponse> cancelBooking(
             @PathVariable Long id, Principal principal) {
-        return ResponseEntity.status(HttpStatus.OK).body(bookingService.cancelBooking(id,principal.getName()));
+        return ResponseEntity.status(HttpStatus.OK).body(bookingService.cancelBooking(id, principal.getName()));
     }
 
-    @GetMapping("/bookings/my-bookings")
+    @GetMapping({"/bookings/my-bookings", "/bookings/my"})
     public ResponseEntity<List<BookingDto.BookingResponse>> getMyBookings(
             Principal principal) {
         return ResponseEntity.status(HttpStatus.OK).body(bookingService.getMyBookings(principal.getName()));
     }
 
+    @PostMapping("/bookings/{id}/pay-mock")
+    public ResponseEntity<BookingDto.BookingResponse> confirmPaymentMock(
+            @PathVariable Long id, Principal principal) {
+        return ResponseEntity.status(HttpStatus.OK).body(bookingService.confirmPaymentMock(id, principal.getName()));
+    }
 
 }

@@ -18,10 +18,10 @@ services:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
       start_period: 30s
 
-  # Tùy chọn: Mailpit để test gửi email bất đồng bộ (@Async) ở môi trường local
+  # Mailpit để test gửi email bất đồng bộ (@Async) ở môi trường Docker / local
   # Giao diện xem email: http://localhost:8025
   mailpit:
     image: axllent/mailpit:latest
@@ -30,6 +30,33 @@ services:
     ports:
       - "1025:1025"   # Cổng SMTP
       - "8025:8025"   # Giao diện Web UI
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: booking-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      TZ: Asia/Ho_Chi_Minh
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-booking_db}
+      DB_USERNAME: ${MYSQL_USER:-booking_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-booking_pass}
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@bookingsystem.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123!}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-Admin System}
+      APP_SEED_SAMPLE_DATA: ${APP_SEED_SAMPLE_DATA:-true}
 
 volumes:
   mysql_data:

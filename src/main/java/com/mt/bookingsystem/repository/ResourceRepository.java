@@ -19,6 +19,9 @@ public interface ResourceRepository extends JpaRepository<Resource, Long> {
     @Query("SELECT r FROM Resource r WHERE r.resourceId = :id")
     Optional<Resource> findByIdWithLock(@Param("id") Long id);
 
-    @Query("SELECT r FROM Resource r WHERE r.venue.venueId = :venueId")
+    @Query("SELECT r FROM Resource r JOIN FETCH r.venue WHERE r.resourceId = :id")
+    Optional<Resource> findByIdWithVenue(@Param("id") Long id);
+
+    @Query("SELECT r FROM Resource r WHERE r.venue.venueId = :venueId ORDER BY r.resourceId ASC")
     List<Resource> findByVenueId(@Param("venueId") Long venueId);
 }

@@ -1,0 +1,9 @@
+target/
+node_modules/
+.git/
+.idea/
+.vscode/
+.mvn/
+*.iml
+*.md
+.env

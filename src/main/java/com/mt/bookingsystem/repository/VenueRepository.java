@@ -13,4 +13,9 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
 
     @Query("SELECT v FROM Venue v WHERE v.user.userId = :ownerId")
     List<Venue> findByOwnerId(@Param("ownerId") Long ownerId);
+
+    List<Venue> findAllByOrderByVenueIdAsc();
+
+    @Query("SELECT v FROM Venue v JOIN FETCH v.user ORDER BY v.venueId ASC")
+    List<Venue> findAllWithUserOrderByVenueIdAsc();
 }

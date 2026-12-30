@@ -225,4 +225,8 @@ public class EmailService {
 
         sendHtmlEmail(toEmail, subject, htmlBody, bookingCode);
     }
+    @Async("emailTaskExecutor")
+    public void sendBookingEmail(String toEmail, String subject, String htmlBody) {
+        sendHtmlEmail(toEmail, subject, htmlBody, subject);
+    }
 }

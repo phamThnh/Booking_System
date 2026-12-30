@@ -20,13 +20,18 @@ public class AuthService {
 
     @Transactional
     public User register(String email, String password, String fullName) {
-        if(email == null || email.trim().isEmpty()) throw new IllegalStateException("Email không được để trống");
-        if(password == null || password.trim().isEmpty())  throw new IllegalStateException("Mật khẩu không được để trống");
-        if(fullName == null || fullName.trim().isEmpty()) throw new IllegalStateException("họ và tên không được để trống");
-        if(userRepository.existsByEmail(email)) throw new IllegalStateException("email đã tồn tại");
+        if (email == null || email.trim().isEmpty()) throw new IllegalStateException("Email không được để trống");
+        if (password == null || password.trim().isEmpty()) throw new IllegalStateException("Mật khẩu không được để trống");
+        if (fullName == null || fullName.trim().isEmpty()) throw new IllegalStateException("Họ và tên không được để trống");
+
+        String normalizedEmail = email.trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new IllegalStateException("Email đã tồn tại");
+        }
+
         //nếu hợp lệ
         User user = new User();
-        user.setEmail(email.trim().toLowerCase());
+        user.setEmail(normalizedEmail);
         user.setPasswordHash(passwordEncoder.encode(password.trim()));
         user.setFullName(fullName.trim());
         user.setRole(User.Role.CUSTOMER); //mặc định là khách hàng
